@@ -1,0 +1,8 @@
+.DS_Store
+Thumbs.db
+__pycache__/
+node_modules/
+.wrangler/
+.env*
+_private/
+private-words*.txt
