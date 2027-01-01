@@ -63,7 +63,7 @@ node $SKILL/scripts/test-site.mjs "<site>" --shots "<temporary folder>"
 node $SKILL/scripts/test-site.mjs "<site>" --safari
 node $SKILL/scripts/speed.mjs "<site>"
 ```
-The first two can run together. Run `speed.mjs` alone, because other work on the computer lowers its numbers.
+The first two can run together on a computer with enough memory. Run `speed.mjs` alone, because other work lowers its numbers; without a graphics chip (a server, a container) its numbers mean nothing.
 
 Then **look at the screenshots yourself**, phone first. Tests miss ugly things: a cut head, a clip that starts on an empty screen, a heading alone on a line. Ask the person to open it on their own phone before it goes public.
 

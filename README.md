@@ -97,7 +97,7 @@ They also work by hand:
 - The layout suits work that can be shown on a screen. For photographers, writers or crafts the skill rebuilds the projects section, which takes longer.
 - It is written for left-to-right languages, one language per site.
 - Publishing is prepared for Cloudflare. Another host needs changes to the headers and video delivery.
-- Tested on Windows 11. macOS and Linux have not been tested.
+- Tested on Windows 11 and on Linux (Ubuntu 24.04, in a container). macOS has not been tested, and publishing was tried only without uploading.
 - Prices, free plans and menu names of other services change. The skill is told to look them up again.
 
 ## Licence

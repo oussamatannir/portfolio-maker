@@ -1,6 +1,7 @@
 // node test-site.mjs <site folder> [--safari] [--address https://...] [--shots <folder>]
 // Opens the site on ten screen sizes and uses it like a visitor. Reads content.js, so it fits any set of sections.
 import { mkdirSync } from 'node:fs';
+import { totalmem } from 'node:os';
 import path from 'node:path';
 import { playwright, chrome, open, readContent } from './lib.mjs';
 const root = process.argv[2], has = k => process.argv.includes('--' + k), arg = k => has(k) ? process.argv[process.argv.indexOf('--' + k) + 1] : '';
@@ -13,7 +14,7 @@ const page = async (w, h, o = {}, hash = '', opening = false) => {
   const c = await b.newContext({ viewport: { width: w, height: h }, ...o }), p = await c.newPage(); p.setDefaultTimeout(12000);
   p.on('pageerror', e => bad.add('script error: ' + e.message)); p.on('console', m => m.type() === 'error' && !(safari && /style/i.test(m.text())) && bad.add('console: ' + m.text().slice(0, 160)));
   if (!opening) await p.addInitScript(() => { sessionStorage.intro = 1; });
-  await p.goto(srv.url + hash); return p;
+  await p.goto(srv.url + hash); if (o.javaScriptEnabled !== false) await p.waitForFunction(i => i.every(s => document.getElementById(s)), ids, { timeout: 30000 }); return p;   // a slow computer needs longer than a fixed wait
 };
 const top = (p, id) => p.evaluate(i => Math.round(document.getElementById(i).getBoundingClientRect().top), id);
 const still = async p => { let a = -1, same = 0; for (let i = 0; i < 40; i++) { const y = await p.evaluate(() => scrollY); same = y === a ? same + 1 : 0; if (same > 1) return; a = y; await W(p, 80); } };
@@ -77,10 +78,10 @@ jobs.push(async () => {   // every control can be reached with the Tab key, and 
   await p.context().close();
 });
 jobs.push(async () => {   // for people who asked their device for less motion, and without JavaScript
-  const p = await page(1280, 585, { reducedMotion: 'reduce' }, '', true); await W(p, 800); ok(await p.evaluate(() => !document.documentElement.classList.contains('opening') && !document.getAnimations().some(a => a.playState === 'running')), 'something moves although reduced motion is on');
+  const p = await page(1280, 585, { reducedMotion: 'reduce' }, '', true); await W(p, 800); ok(await p.waitForFunction(() => !document.documentElement.classList.contains('opening') && !document.getAnimations().some(a => a.playState === 'running'), null, { timeout: 5000 }).then(() => 1, () => 0), 'something moves although reduced motion is on: ' + await p.evaluate(() => document.getAnimations().filter(a => a.playState === 'running').map(a => (a.animationName || a.transitionProperty) + ' on ' + (a.effect.target.className.baseVal ?? a.effect.target.className)).slice(0, 3).join(', ')));
   if (clips) { await p.evaluate(() => document.getElementById('projects').scrollIntoView({ behavior: 'instant' })); await W(p, 700); ok(await p.$$eval('video', a => a.every(v => v.paused)), 'clips play although reduced motion is on'); } await p.context().close();
   const q = await page(390, 664, { javaScriptEnabled: false }); ok((await q.textContent('body')).includes(CONTACT.email), 'nothing to read without JavaScript'); await q.context().close();
   const r = await b.newPage(), a = await r.goto(srv.url + 'nothing-here'); ok(a.status() === 404 && /not found/i.test(await r.textContent('h1')), 'no proper "page not found"'); await r.close();
 });
-const q = [...jobs]; await Promise.all(Array.from({ length: safari ? 3 : 4 }, async () => { while (q.length) await q.shift()().catch(e => bad.add('test stopped: ' + e.message.split('\n')[0])); }));
+const q = [...jobs]; await Promise.all(Array.from({ length: totalmem() < 5e9 ? 1 : safari ? 3 : 4 }, async () => { while (q.length) await q.shift()().catch(e => bad.add('test stopped: ' + e.message.split('\n')[0])); }));
 await b.close(); srv.close(); console.log(safari ? 'Safari:' : 'Chrome:', n, 'checks,', bad.size, 'problems'); for (const x of bad) console.log(' -', x); process.exit(bad.size ? 1 : 0);
