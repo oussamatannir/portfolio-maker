@@ -15,7 +15,8 @@ export async function serve(root, port = 0) {
   root = path.resolve(root);
   const rules = existsSync(path.join(root, '_headers')) ? readFileSync(path.join(root, '_headers'), 'utf8').split('\n').slice(1).filter(l => /^\s+[\w-]+: /.test(l)).map(l => l.trim().split(/: (.*)/s).slice(0, 2)).filter(([k]) => k !== 'Cache-Control' && k !== 'Strict-Transport-Security') : [];
   const server = http.createServer(async (q, r) => {
-    const name = decodeURIComponent(new URL(q.url, 'http://x').pathname).replace(/\/$/, '/index.html'), file = path.join(root, path.normalize(name));
+    let name; try { name = decodeURIComponent(new URL(q.url, 'http://x').pathname).replace(/\/$/, '/index.html'); } catch { name = ''; }   // a broken address is "not found", not a crash
+    const file = path.join(root, path.normalize(name));
     for (const [k, v] of rules) r.setHeader(k, v);
     const ok = file.startsWith(root + path.sep) && await stat(file).then(s => s.isFile(), () => false);
     const body = await readFile(ok ? file : path.join(root, '404.html')).catch(() => Buffer.from('not found'));
