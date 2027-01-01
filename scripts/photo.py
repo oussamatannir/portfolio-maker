@@ -1,5 +1,6 @@
 """Prepares a cut-out portrait for the site: clean edge, a little of the studio light, a soft wall shadow, web sizes.
-usage: python photo.py <site folder> <cutout.png> [--alt "Name, what they wear"] [--no-light]
+usage: python photo.py <site folder> <cutout.png> [--alt "Name, what they wear"] [--keep 0.8] [--no-light]
+       --keep 0.8 uses the upper 80 % of the person: for a photo that shows the legs, so the person is not small on a phone
        python photo.py --cut <photo.jpg> <cutout.png>      removes the background (needs: pip install rembg onnxruntime)
 The person is never changed: no reshaping, no smoothing of skin, no lighter or darker skin tone. Needs numpy and Pillow."""
 import sys, re, pathlib
@@ -15,12 +16,15 @@ def main():
         from rembg import remove, new_session
         im = ImageOps.exif_transpose(Image.open(args[0])).convert('RGB')
         remove(im, session=new_session('isnet-general-use')).save(args[1]); print('cut out:', args[1], '- look at the hair and the edges at 200 % before going on'); return
-    alt = ''
+    alt, keep = '', 1.0
     if '--alt' in sys.argv: alt = sys.argv[sys.argv.index('--alt') + 1]; args.remove(alt)
-    if len(args) != 2: sys.exit(__doc__)
+    if '--keep' in sys.argv: k = sys.argv[sys.argv.index('--keep') + 1]; args.remove(k); keep = float(k)
+    if len(args) != 2 or not .3 <= keep <= 1: sys.exit(__doc__)
     site, im = pathlib.Path(args[0]), ImageOps.exif_transpose(Image.open(args[1])).convert('RGBA')
     A = site / 'assets'; box = im.getchannel('A').point(lambda v: 255 if v > 24 else 0).getbbox()
     if not box or im.getchannel('A').getextrema()[0] > 250: sys.exit('STOP: this picture has no transparent background. Cut the person out first (--cut).')
+    if keep < 1:   # measured again, because the widest part may have been below the cut
+        im = im.crop((0, 0, im.width, round(box[1] + (box[3] - box[1]) * keep))); box = im.getchannel('A').point(lambda v: 255 if v > 24 else 0).getbbox()
     # Crop to the person, with a little air; the body runs out of the picture at the bottom, so nothing floats
     m = round(im.width * .012); im = im.crop((max(0, box[0] - m), max(0, box[1] - m), min(im.width, box[2] + m), box[3]))
     if im.height > 1180: im = im.resize((round(im.width * 1180 / im.height), 1180), Image.LANCZOS)
@@ -48,5 +52,6 @@ def main():
     dark = light * .18 + .03; Image.fromarray(np.dstack([np.full_like(al, v * 255) for v in dark] + [al]).astype(np.uint8), 'RGBA').save(A / 'shade.webp', quality=80, method=6)
     print(f'me.webp {W}x{H}, me-small.webp, shade.webp. Put this in content.js:')
     print(f"  photo: {{ alt: {alt!r}, size: [{W}, {H}], small: {small} }},")
+    if W / H < .6: print('Note: a tall, narrow figure looks small on phones. Try --keep 0.8 to end the picture near the waist.')
     if W / H > .95: print('Note: a wide crop leaves little room for the name beside it. Waist-up and upright works best.')
 main()

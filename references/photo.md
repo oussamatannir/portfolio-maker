@@ -16,10 +16,12 @@ Background, crop, light, colour cast and a soft shadow: yes. Shape of face or bo
    ```bash
    python $SKILL/scripts/photo.py --cut "<photo.jpg>" "<cutout.png>"
    ```
-   This needs `pip install rembg onnxruntime` and downloads a model once. It runs on the computer; the photo is not sent anywhere. Do not upload a photo to an online cut-out service without asking.
+   This needs `pip install rembg onnxruntime` (about 430 MB; a separate Python environment keeps it out of the way) and downloads a model of 170 MB once. It runs on the computer; the photo is not sent anywhere. Do not upload a photo to an online cut-out service without asking.
 3. Look at hair, ears, glasses and the gaps between arms and body at 200 %. Fix them before going on: a rough edge is what makes a site look cheap.
 4. `python $SKILL/scripts/photo.py "<site>" "<cutout.png>" --alt "Name, what is visible"`, then put the printed `photo:` line into `content.js`.
 5. Build and look at 390 x 664 and 1440 x 900: the head is not cut, words do not touch the face, there is no light or dark outline.
+
+A photo that shows the legs makes the person small on a phone: add `--keep 0.8` to `photo.py` to use only the upper 80 %.
 
 The body should run out of the picture at the bottom. If it shows a cut edge at the side, crop tighter.
 
