@@ -1,0 +1,11 @@
+{
+ "name": "studio",
+ "feel": "A wall lit by one lamp, the figure in front of it, the name gliding behind",
+ "details": [],
+ "lights": {
+  "day": {
+   "feel": "Soft light, one calm colour",
+   "base": "#A9C0D3"
+  }
+ }
+}

@@ -41,8 +41,8 @@ if (what === 'capture') {
 if (what === 'share') {
   // The picture shown when the address is sent in a message (the first screen itself), and the icon for a phone's home screen
   const s = await serve(path.resolve(site)), br = await chrome(await playwright()), c = await br.newContext({ viewport: { width: 1200, height: 630 }, reducedMotion: 'reduce' }), p = await c.newPage();
-  await p.goto(s.url); await p.waitForTimeout(900);
-  await p.evaluate(() => { document.querySelector('header').style.visibility = 'hidden'; document.querySelector('.go').style.visibility = 'hidden'; }); await p.waitForTimeout(300);
+  await p.goto(s.url); await p.waitForTimeout(2500);   // the places are drawn in the browser
+  await p.evaluate(() => { for (const e of document.querySelectorAll('header,.go,.home .avail,.skip')) e.style.visibility = 'hidden'; }); await p.waitForTimeout(300);
   await p.screenshot({ path: path.join(site, 'assets/share.jpg'), type: 'jpeg', quality: 88 });
   const q = await c.newPage(); await q.setViewportSize({ width: 180, height: 180 });
   await q.goto(s.url + 'icon.svg'); await q.evaluate(() => document.querySelector('rect').setAttribute('rx', 0)); await q.screenshot({ path: path.join(site, 'assets/touch-icon.png') });

@@ -10,11 +10,11 @@ Write down where every fact came from. When two sources disagree (dates, titles,
 ## 2. Ask what is missing
 Prefer clickable questions, at most four at a time. Typical first round:
 1. **Aim:** a job, freelance work, study applications, or simply a home on the web?
-2. **Photo:** with, without, or show me both? (see photo.md)
+2. **First screen:** a photo of me, an object from my work, or my initials? (see photo.md)
 3. **Domain:** I own one / I want one / a free address is fine.
 4. **Privacy:** what must not appear? (phone, personal email, employer or client names, school, city, projects under an agreement)
 
-Second round, only what is still open: exact name and title, the one-line sentence, order of projects, availability, language of the site, colours or sites they like and dislike.
+Second round, only what is still open: exact name and title, the one-line sentence, order of projects, availability, language of the site, and for the look: three words people should think of, a colour or place they love, a site they dislike (see look.md).
 
 Someone who cannot answer an abstract question ("which concept?") can usually answer a picture. Switch to pictures quickly.
 

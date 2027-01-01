@@ -4,6 +4,9 @@
   // The security policy forbids style="" inside written HTML, so those values are set here, right after writing
   const paint = el => $$('[data-css]', el).forEach(e => { e.style.cssText = e.dataset.css; });
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, mouse = !calm && matchMedia('(hover:hover) and (pointer:fine)').matches;
+  // The chosen look: LOOK comes from content.js, WORLD from the place (world/world.js)
+  const LOOK = SITE.look, orbits = WORLD.orbit || !!ABOUT.orbit, globeOn = LOOK.ending === 'globe' && SITE.place;
+  root.classList.toggle('calmer', LOOK.motion === 'calm');
   const ext = 'target="_blank" rel="noopener"';
   const ARROW = '<svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11.5M10.8 5.2 15.6 10l-4.8 4.8"/></svg>';
   const GIT = '<svg class="git" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8a10.4 10.4 0 0 0-3.29 20.27c.52.1.71-.22.71-.5v-1.76c-2.9.63-3.5-1.4-3.5-1.4-.48-1.2-1.16-1.53-1.16-1.53-.95-.64.07-.63.07-.63 1.05.07 1.6 1.08 1.6 1.08.93 1.6 2.44 1.13 3.04.87.09-.68.36-1.14.66-1.4-2.31-.26-4.74-1.15-4.74-5.13 0-1.14.4-2.07 1.07-2.8-.1-.26-.46-1.32.1-2.75 0 0 .88-.28 2.87 1.07a9.9 9.9 0 0 1 5.22 0c1.99-1.35 2.86-1.07 2.86-1.07.57 1.43.21 2.49.1 2.75.67.73 1.08 1.66 1.08 2.8 0 3.99-2.44 4.87-4.76 5.12.38.33.71.96.71 1.94v2.87c0 .28.19.6.72.5A10.4 10.4 0 0 0 12 1.8Z"/></svg>';
@@ -22,7 +25,7 @@
     : `<div class="person block"><i class="shade"></i><i class="edge"></i><span class="face">${MARK('seal')}</span></div>`;
   // The offer (for example "Available for freelance projects"): a drop glides across the glass and wipes one message into the other
   const WORDS = { projects: 'Projects', about: 'About', contact: 'Contact', profile: 'Profile', skills: 'Skills', experience: 'Experience', education: 'Education', view: 'View projects', touch: 'Get in touch', pause: 'Pause previews', play: 'Play previews', ...SITE.words };
-  const avail = where => SITE.offer ? `<a class="avail ${where}" href="#contact"><span class="m1">${SITE.offer[0]}</span><span class="m2" aria-hidden="true">${SITE.offer[1]}</span><i class="drop">${ARROW}</i></a>` : '';
+  const avail = where => !SITE.offer ? '' : !WORLD.drop ? `<a class="avail ${where}" href="#contact">${SITE.offer[0]}</a>` : `<a class="avail ${where}" href="#contact"><span class="m1">${SITE.offer[0]}</span><span class="m2" aria-hidden="true">${SITE.offer[1]}</span><i class="drop">${ARROW}</i></a>`;
   // Buttons that leave the site: LinkedIn and GitHub have their own symbol, any other name uses its logo from icons.js or an arrow
   const OUT = '<svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 14 14 6M7.5 6H14v6.5"/></svg>';
   const glyph = n => ({ GitHub: GIT, LinkedIn: IN })[n] || (LOGO[n] ? `<svg class="git" viewBox="0 0 24 24" aria-hidden="true"><path d="${LOGO[n][1]}"/></svg>` : OUT);
@@ -37,12 +40,10 @@
   main.innerHTML = `
     <section class="home studio" id="home">
       <div class="set">
-        <i class="glow"></i>
-        ${roll(SITE.name)}
-        ${person('(max-width:760px) 96vw, 72svh')}
+        ${WORLD.set({ roll: WORLD.sign || !WORLD.orbit ? '' : roll(SITE.name), person: person('(max-width:760px) 96vw, 72svh') })}
       </div>
       <div class="role" data-in>
-        <h1>${SITE.name}</h1>
+        <h1${WORLD.sign ? ' class="vh"' : ''}>${WORLD.sign || WORLD.letters ? SITE.name : SITE.two.map((t, i) => `<span class="part" data-css="width:${SITE.wide[i]}em">${t}</span>`).join(' ')}</h1>
         <p class="lead">${SITE.roles.join(' <span class="bar">|</span> ')}</p>
         ${SITE.line ? `<p class="say">${SITE.line}</p>` : ''}
         ${avail('near')}
@@ -52,13 +53,15 @@
         <a class="btn light" href="${next[0]}">${label(next[1], ARROW)}</a>
       </div>
     </section>`;
+  paint(main); root.classList.toggle('object', !!ME?.object); WORLD.start?.();
   // Long names go on two lines, and long names and titles get smaller letters, instead of running into the figure
   const long = SITE.name.length > 20 && / /.test(SITE.name); root.classList.toggle('long', long);
-  root.style.setProperty('--name', Math.min(1, 14 / (long ? Math.max(Math.ceil(SITE.name.length / 2), ...SITE.name.split(' ').map(w => w.length)) : SITE.name.length)));
+  root.style.setProperty('--name', Math.min(1, 14 / parseFloat(getComputedStyle(root).getPropertyValue('--broad')) / (long ? Math.max(Math.ceil(SITE.name.length / 2), ...SITE.name.split(' ').map(w => w.length)) : SITE.name.length)));
   root.style.setProperty('--mail', Math.max(.68, Math.min(1, 27 / CONTACT.email.length))); root.style.setProperty('--lead', Math.min(1, 31 / SITE.roles.join(' | ').length));
   // The offer is as wide as its longer message
-  const fit = () => { if (!SITE.offer) return; const c = document.createElement('canvas').getContext('2d'); c.font = '550 15px Inter'; root.style.setProperty('--offer', Math.ceil(Math.max(...SITE.offer.map(t => c.measureText(t).width)) * .985 + 82) + 'px'); };
-  fit(); document.fonts.load('550 15px Inter').then(fit);
+  const TEXT = getComputedStyle(root).getPropertyValue('--text').split(',')[0];
+  const fit = () => { if (!SITE.offer || !WORLD.drop) return; const c = document.createElement('canvas').getContext('2d'); c.font = '550 15px ' + TEXT; root.style.setProperty('--offer', Math.ceil(Math.max(...SITE.offer.map(t => c.measureText(t).width)) * .985 + 82) + 'px'); };
+  fit(); document.fonts.load('550 15px ' + TEXT).then(fit);
 
   // The key phrases of the summary are bold
   const keys = (ABOUT.keys || []).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).sort((a, b) => b.length - a.length);
@@ -71,10 +74,12 @@
   // What a project shows: a silent clip, a still picture, or its name set large when there is nothing to show
   const media = p => p.media === 'clip' ? `<video data-src="assets/clips/${p.id}.mp4" data-poster="assets/clips/${p.id}-poster.webp" muted loop playsinline preload="none" aria-label="${esc(p.alt)}"></video>`
     : p.media === 'still' ? `<img class="still" src="assets/clips/${p.id}-poster.webp" alt="${esc(p.alt)}" loading="lazy" width="1200" height="750">` : `<span class="cover" aria-hidden="true">${p.name}</span>`;
+  // How a project is presented: on a laptop, as a framed print, or as a large plain picture
+  const frame = p => LOOK.show === 'laptops' ? `<span class="stage studio"><span class="lap"><span class="lid">${media(p)}</span><span class="base"></span></span></span>` : `<span class="${LOOK.show === 'prints' ? 'print' : 'pic'}">${media(p)}</span>`;
   const tile = p => { const act = p.action || (/github\.com/.test(p.href) ? 'GitHub' : 'Live site'), t = p.href ? 'a' : 'div';
     return `
         <li class="show"><${t} class="tile" ${p.href ? `href="${p.href}" ${ext} aria-label="${esc(p.name)}, ${esc(p.type)}. ${act === 'GitHub' ? 'Open on GitHub' : 'Open: ' + esc(act)}"` : ''} ${p.tint ? `data-css="--tint:${p.tint}"` : ''}>
-          <span class="stage studio"><span class="lap"><span class="lid">${media(p)}</span><span class="base"></span></span></span>
+          ${frame(p)}
           <span class="cap"><strong>${p.name}</strong><span class="type">${p.type}</span>${p.note ? `<span class="note">${p.note}</span>` : ''}${p.href ? `<span class="btn line">${label(act, glyph(act))}</span>` : ''}</span>
         </${t}></li>`; };
   const list = rows => `<ul class="edu">${rows.map(([a, b, c]) => `<li><i></i><strong>${a}</strong><span>${b}</span>${c ? `<span class="when">${c}</span>` : ''}</li>`).join('')}</ul>`;
@@ -84,23 +89,24 @@
     experience: ABOUT.experience?.length && list(ABOUT.experience),
     education: ABOUT.education?.length && list(ABOUT.education)
   }, shown = Object.keys(PAGES).filter(k => PAGES[k]);
+  const side = WORLD.panel({ person: person('(max-width:760px) 60vw, 30vw'), big: ME ? MARK('big') : '' });
   main.insertAdjacentHTML('beforeend', `
     ${PROJECTS.length ? `<section class="projects" id="projects"><div class="in">
       <div class="top">
         <h2 class="rise"><span>${WORDS.projects}</span></h2>
         ${PROJECTS.some(p => p.media === 'clip') ? `<button class="pause" aria-pressed="false">${PAUSE}<span class="say2">${WORDS.pause}</span></button>` : ''}
       </div>
-      <ul class="work">${PROJECTS.map(tile).join('')}
+      <ul class="work as-${LOOK.show}">${PROJECTS.map(tile).join('')}
       </ul></div>
     </section>` : ''}
 
     <section class="about" id="about">
       <div class="portrait show">
-        <div class="panel studio"><i class="glow"></i>${ME ? MARK('big') : ''}</div>
-        <svg class="path" viewBox="-100 -100 200 200" preserveAspectRatio="none" aria-hidden="true"><path d="M-100 0A100 100 0 0 1 100 0"/></svg>
-        <div class="figure">${person('(max-width:760px) 60vw, 30vw')}</div>
-        <svg class="path near" viewBox="-100 -100 200 200" preserveAspectRatio="none" aria-hidden="true"><path d="M-100 0A100 100 0 0 0 100 0"/></svg>
-        ${'<i class="moon"></i>'.repeat(5)}
+        <div class="panel studio">${side.inside}${side.same ? side.figure : ''}</div>
+        ${orbits ? `<svg class="path" viewBox="-100 -100 200 200" preserveAspectRatio="none" aria-hidden="true"><path d="M-100 0A100 100 0 0 1 100 0"/></svg>` : ''}
+        ${side.same ? '' : `<div class="figure">${side.figure}</div>`}
+        ${orbits ? `<svg class="path near" viewBox="-100 -100 200 200" preserveAspectRatio="none" aria-hidden="true"><path d="M-100 0A100 100 0 0 0 100 0"/></svg>
+        ${'<i class="moon"></i>'.repeat(5)}` : ''}
       </div>
       <div class="words">
         <div class="head"><h2 class="rise"><span>${WORDS.about}</span></h2>
@@ -114,7 +120,7 @@
       </div>
     </section>
 
-    <section class="contact${SITE.place ? '' : ' bare'}" id="contact">
+    <section class="contact ends-${LOOK.ending}${globeOn ? '' : ' bare'}" id="contact">
       <div class="reach">
         ${SITE.offer ? `<p class="lead">${SITE.offer[0]}.</p>` : ''}
         <h2 class="rise"><span>${WORDS.touch}</span></h2>
@@ -127,9 +133,9 @@
           ${CONTACT.links.map(([n, u]) => `<a class="btn line" href="${u}" ${ext}>${label(n, glyph(n))}</a>`).join('')}
         </div>
       </div>
-      ${SITE.place ? `<div class="world"><canvas aria-hidden="true"></canvas><canvas aria-hidden="true"></canvas><canvas aria-hidden="true"></canvas><p class="spot">${SITE.place.name} <time></time></p></div>` : '<i class="glow"></i>'}
+      ${globeOn ? `<div class="world"><canvas aria-hidden="true"></canvas><canvas aria-hidden="true"></canvas><canvas aria-hidden="true"></canvas><p class="spot">${SITE.place.name} <time></time></p></div>` : LOOK.ending === 'night' && WORLD.night ? '<div class="scene"></div>' : '<i class="glow"></i>'}
     </section>`);
-  paint(main);
+  paint(main); WORLD.sections?.(main); paint(main);
 
   // Swaps a piece of text by rolling the old one up and the new one in
   const swap = async (el, put) => {
@@ -170,18 +176,22 @@
     links.forEach(l => l === a ? l.setAttribute('aria-current', 'true') : l.removeAttribute('aria-current'));
     lens(a);
   };
+  const tones = Object.fromEntries([['home', 'bar'], ['contact', 'bar-end'], ['page', 'page']].map(([k, v]) => [k, getComputedStyle(root).getPropertyValue('--' + v).trim()]));
+  const rim = WORLD.sections ? $('.rim')?.clientHeight || 0 : 0;   // the first section has an outline of its own, and the first screen shows through above it
+  const measure = () => parts.map(p => parseFloat(getComputedStyle(p).scrollMarginTop) || 0); let starts = measure();
   const look = () => {
     busy = false;
     const tops = parts.map(p => p.getBoundingClientRect().top), last = y => parts[tops.filter(t => t <= y).length - 1]?.id || 'home';
-    const u = last(34);
-    if (u !== under) { under = u; root.dataset.under = u; bar.content = { home: '#C3D3DF', contact: '#13212E' }[u] || '#EFF3F6'; }
-    home.classList.toggle('gone', tops[0] <= 0);
-    if (performance.now() > held) mark(last(innerHeight * .45));
+    const u = tops[0] > 34 - rim / 2 ? 'home' : last(34) === 'home' ? parts[0].id : last(34);   // that outline belongs to the first section only
+    if (u !== under) { under = u; root.dataset.under = u; bar.content = tones[u] || tones.page; }
+    home.classList.toggle('gone', tops[0] <= -rim);
+    // A section that has just arrived at the top is the current one, however short it is
+    if (performance.now() > held) mark((parts.find((p, i) => Math.abs(tops[i] - starts[i]) < 12) || {}).id || last(innerHeight * .45));
   };
   const watch = () => { if (!busy) { busy = true; requestAnimationFrame(look); } };
   addEventListener('scroll', watch, { passive: true });
   addEventListener('scrollend', () => { held = 0; watch(); });
-  addEventListener('resize', () => { now = 0; watch(); });
+  addEventListener('resize', () => { now = 0; starts = measure(); watch(); });
   document.addEventListener('click', e => {
     const a = e.target.closest('a[href^="#"]'); if (!a || a.matches('.skip')) return;
     held = performance.now() + 1500; setTimeout(watch, 1550); mark(a.hash.slice(1));
@@ -294,8 +304,8 @@
     const clock = (say, zone) => { const f = new Intl.DateTimeFormat('en-GB', { timeZone: zone, hour: '2-digit', minute: '2-digit' }), t = () => say(f.format(new Date())); t(); setInterval(t, 5000); };
     const show = t => { if (time.textContent !== t) time.textContent = t; };
     const tick = () => { try { const w = new Worker(URL.createObjectURL(new Blob([`(${clock})(t => postMessage(t), ${JSON.stringify(place.zone)})`]))); w.onmessage = e => show(e.data); w.onerror = () => clock(show, place.zone); } catch { clock(show, place.zone); } };
-    let world;
-    const start = () => world ||= place ? (tick(), globe($('.world'), $('.spot'), calm, place)) : { burst() {} };
+    let world; const scene = $('.contact .scene');
+    const start = () => world ||= scene ? (WORLD.night(scene), paint(scene), { burst() {} }) : globeOn ? (tick(), globe($('.world'), $('.spot'), calm, place)) : { burst() {} };
     new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { o.disconnect(); start(); } }, { rootMargin: '40% 0px' }).observe($('.contact'));
     setTimeout(start, 3500);   // ready before anyone gets there
     // On a phone the button opens the Gmail app itself; without the app, the phone's own mail app
@@ -316,7 +326,7 @@
       }
     };
     $$('.contact .btn, .mail, .copy').forEach(a => a.addEventListener('click', () => start().burst()));
-    if (mouse && SITE.effects?.lamp !== false) lamp((x, y) => world?.near?.(x, y));
+    if (mouse && SITE.effects?.lamp !== false) lamp((x, y) => world?.near?.(x, y), WORLD.lamp);
   }
 
   }
@@ -333,6 +343,7 @@
   const h1 = $('h1'), FAT = 680; let chars = [], ready = false;
   function letters() {
     if (calm || ready || !h1.animate) return; ready = true;
+    if (!WORLD.letters) { if (mouse) sway(); return; }
     if (long) { if (mouse) sway(); return; }
     const t = h1.firstChild, em = parseFloat(getComputedStyle(h1).fontSize), text = t.data, r = document.createRange();
     const left = i => { r.setStart(t, i); r.setEnd(t, i + 1); return r.getBoundingClientRect(); };
@@ -351,12 +362,12 @@
           and the light shift apart, and project screens lean towards it ---- */
   function sway() {
     const home = $('.home'), at = chars.map(() => FAT); let mx = -999, my = -999, px = 0, py = 0, tx = 0, ty = 0, raf = 0, spots = null;
-    const back = $('.home .roll'), me = $('.home .person'), glow = $('.home .glow'), shade = $('.home .shade');
+    const lean = WORLD.lean(home);
     const tick = () => {
       let busy = false;
       px += (tx - px) * .07; py += (ty - py) * .07;
       if (Math.abs(tx - px) + Math.abs(ty - py) > .002) busy = true;
-      me.style.translate = `${-px * 9}px ${-py * 3}px`; back.style.translate = `${px * 22}px 0`; glow.style.translate = `${px * 20}% ${py * 14}%`; shade.style.translate = `${-px * 34}px ${-py * 12}px`;
+      lean(px, py);
       spots ||= chars.map(c => { const b = c.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; });
       chars.forEach((c, i) => {
         const d = Math.hypot(spots[i][0] - mx, (spots[i][1] - my) * 1.2), goal = FAT + 130 * Math.max(0, 1 - d / 150) ** 1.5, n = at[i] + (goal - at[i]) * .16;
@@ -372,11 +383,11 @@
   }
   /* ---- Mouse only: the cursor is the studio lamp. Light pools around it, screens and rows catch it,
           the land on the globe glows under it, and buttons are drawn a little towards it ---- */
-  function lamp(globeAt) {
+  function lamp(globeAt, pool1) {
     // The light is one tiny picture that the graphics chip stretches, so moving it costs next to nothing
     const pool = document.createElement('canvas'), pc = pool.getContext('2d'); pool.className = 'lamp'; pool.width = pool.height = 128;
     const g = pc.createRadialGradient(64, 64, 0, 64, 64, 64); [[0, 0], [.05, 0], [.2, .09], [.36, .133], [1, .133]].forEach(([k, a]) => g.addColorStop(k, `rgba(15,40,61,${a})`));
-    pc.fillStyle = g; pc.fillRect(0, 0, 128, 128); document.body.append(pool);
+    pc.fillStyle = g; pc.fillRect(0, 0, 128, 128); if (pool1) document.body.append(pool);
     let x = 0, y = 0, tx = 0, ty = 0, raf = 0, lean = null, pull = null, row = null;
     const tick = () => { x += (tx - x) * .13; y += (ty - y) * .13; pool.style.transform = `translate(${x}px,${y}px)`; raf = Math.abs(tx - x) + Math.abs(ty - y) > .2 ? requestAnimationFrame(tick) : 0; };
     const clear = (e, ...v) => e && v.forEach(k => e.style.removeProperty(k));
@@ -389,14 +400,14 @@
       if (card) { const b = card.getBoundingClientRect(); card.style.setProperty('--ry', ((tx - b.left) / b.width - .5).toFixed(3)); card.style.setProperty('--rx', ((ty - b.top) / b.height - .5).toFixed(3)); }
       const cell = t.closest('.cell'); row = cell;
       if (row) { const b = row.getBoundingClientRect(); row.style.setProperty('--mx', tx - b.left + 'px'); row.style.setProperty('--my', ty - b.top + 'px'); }
-      const m = t.closest('.btn,.avail,.links a,.brand,.copy'); if (m !== pull) clear(pull, 'translate'); pull = m;
+      const m = pool1 && t.closest('.btn,.avail,.links a,.brand,.copy') || null; if (m !== pull) clear(pull, 'translate'); pull = m;
       if (m) { const b = m.getBoundingClientRect(), k = n => Math.max(-7, Math.min(7, n * .16)); m.style.translate = `${k(tx - b.left - b.width / 2)}px ${k(ty - b.top - b.height / 2)}px`; }
       globeAt(tx, ty);
     }, { passive: true });
     document.addEventListener('mouseleave', () => { pool.classList.remove('on'); clear(lean, '--rx', '--ry'); clear(pull, 'translate'); lean = pull = null; globeAt(-999, -999); });
   }
   // The moving name runs faster while the page is being scrolled
-  if (!calm && CSS.supports('animation-timeline:view()')) {
+  if (!calm && $('.home .track') && CSS.supports('animation-timeline:view()')) {
     const run = $('.home .track').getAnimations()[0]; let y = scrollY, v = 0, raf = 0;
     const tick = () => { v += (Math.min(9, Math.abs(scrollY - y) * .35) - v) * .18; y = scrollY; run.updatePlaybackRate(1 + v); raf = v > .05 ? requestAnimationFrame(tick) : (run.updatePlaybackRate(1), 0); };
     if (run) addEventListener('scroll', () => { if (scrollY < innerHeight && !raf) { y = scrollY; raf = requestAnimationFrame(tick); } }, { passive: true });
@@ -416,7 +427,7 @@
     const metal = box.querySelector('.metal'), photo = main.querySelector('.me');
     run(ot, [{ transform: 'scale(1.09)' }, { transform: 'none' }], 1500);
     await run(metal, [{ maskPosition: '80% 0', webkitMaskPosition: '80% 0' }, { maskPosition: '0% 0', webkitMaskPosition: '0% 0' }], 1050, 0, 'cubic-bezier(.3,.3,.2,1)');
-    await Promise.race([Promise.all([photo?.decode().catch(() => {}), document.fonts.load('680 20px Inter')]), new Promise(r => setTimeout(r, 2500))]);
+    await Promise.race([Promise.all([photo?.decode().catch(() => {}), document.fonts.load('680 20px ' + getComputedStyle(root).getPropertyValue('--display').split(',')[0])]), new Promise(r => setTimeout(r, 2500))]);
     if (over) return;
     build(); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));   // built while the lit monogram stands still
     if (over) return;
@@ -439,6 +450,9 @@
     end();
   }
 
+  // Painted places come in by themselves the first time: the light falls in, the paper opens, the sun rises (styles in world.css)
+  if (!calm && !WORLD.letters && SITE.effects?.opening !== false && scrollY < 9 && location.hash.length < 2) { let seen = 0; try { seen = sessionStorage.intro; sessionStorage.intro = 1; } catch {} if (!seen) { root.classList.add('enter'); setTimeout(() => root.classList.remove('enter'), 3200); } }
+
   document.querySelector('.skip').onclick = e => { e.preventDefault(); main.focus(); };
   const kind = performance.getEntriesByType('navigation')[0]?.type;
   if (location.hash.length > 1 || (kind && kind !== 'navigate')) {
@@ -447,6 +461,6 @@
     if (aim && aim !== $('.home')) aim.scrollIntoView();
   } else if (!root.classList.contains('opening')) requestAnimationFrame(() => setTimeout(build));
   requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add('glide')));   // from here on, jumps glide
-  document.fonts.load('680 20px Inter').then(() => { if (!root.classList.contains('opening')) { letters(); if (scrollY < 9) write(0); } });
+  document.fonts.load('680 20px ' + getComputedStyle(root).getPropertyValue('--display').split(',')[0]).then(() => { if (!root.classList.contains('opening')) { letters(); if (scrollY < 9) write(0); } });
   opening();
 })();

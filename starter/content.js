@@ -7,9 +7,18 @@ const SITE = {
   domain: '',                  // 'mirafennwick.dev' once it is bought
   testAddress: '',             // 'https://mirafennwick.name.workers.dev' while there is no domain
   lang: 'en',
-  photo: null,                 // or { alt: 'Mira Fennwick, arms crossed, in a grey shirt', size: [782, 1129], small: 520 }  (photo.py prints this line)
+  photo: null,                 // or { alt: 'Mira Fennwick, arms crossed, in a grey shirt', size: [782, 1129], small: 520 }; for an object instead of a person add object: true  (photo.py prints this line)
   offer: ['Available for freelance projects', 'Get in touch about a project'],   // null: no offer shown
   place: { name: 'Lisbon', lat: 38.72, lon: -9.14, zone: 'Europe/Lisbon' },      // null: no globe
+  look: {
+    show: 'cards',             // projects as 'laptops', 'prints' or 'cards'
+    ending: 'night',           // Contact: 'globe' (needs a place), 'night' (the first screen at night) or 'plain'
+    light: '',                 // time of day and palette, see world/moods.json
+    colour: '',                // '#C4623F' moves the palette to this colour; empty: the palette as it is
+    detail: '',                // for example the kind of window or land, see world/moods.json; empty: chosen from the name
+    seed: '',                  // any word or number gives other shadows, edges and mountains; empty: from the name
+    motion: 'full'             // or 'calm': nothing moves by itself
+  },
   effects: { opening: true, lamp: true },
   words: {}                    // other wording or another language, e.g. { projects: 'Work', about: 'About me' } (full list: WORDS in site.js)
 };

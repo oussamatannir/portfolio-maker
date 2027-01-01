@@ -4,3 +4,5 @@ node_modules/
 .dev.vars*
 # Original photos, recordings and notes stay on the computer
 _private/
+# Comparison pictures of looks.mjs
+looks/

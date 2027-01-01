@@ -1,22 +1,19 @@
 # Design
 
 ## Direction
-1. If the person has no direction yet, look up three to five current, real portfolios **from their own field** and show screenshots. Say what each does well and which one you would follow. Award-winning sites are often slow: measure before copying an idea.
-2. Turn the pick into words: calm or lively, light or dark, one main colour, what moves.
-3. Show two first screens as pictures. Ask one question: "A or B?" Build the rest only after the answer.
+The look is chosen with the person in look.md: place, figure, light, lettering. If they have no idea at all, first look up three to five current, real portfolios **from their own field** and show screenshots. Say what each does well. Award-winning sites are often slow: measure before copying an idea.
 
 Avoid the look of a generated page: purple gradients, three equal cards with icons, green "available" dots, a wall of skill badges, emoji as icons, glow on everything. When something could sit on anyone's site, replace it with something only this person has: their work, their city, their initials, their photo.
 
-## The starter's look
-One light source for the whole site. The first screen is a studio wall in the main colour, the figure (photo or initials) stands in front, the name slides behind it. Projects appear on laptop screens. About has a lit panel with the logos of their skills travelling around the figure. Contact is dark, with a globe showing real daylight, their city and its time.
-
-- **Colour:** one main colour with its light and dark relatives. `recolour.mjs <site> "#rrggbb"` moves all of them and leaves lightness alone, so text stays readable. Soft, medium-light colours give the best studio wall. Take it from something real: a brand, clothes in the photo, the subject.
-- **Type:** Inter, included and served by the site itself. Another typeface needs a licence that allows web use, a `.woff2` in `assets/fonts`, and an own `mark` or new `letters.json`.
-- **Projects** may have a `tint` each: neighbours of the main colour, not a rainbow.
+## What all places share
+- **One light source** for the whole site. Shadows of the figure, the text edges and the project pictures follow it.
+- **The name is the largest thing** on the first screen and belongs to the place: painted on the wall, standing behind the land, gliding behind the figure, or beside the opened paper.
+- **The first screen returns at the end.** Contact shows the same place at night, or a globe with real daylight and their city.
+- **Small details are drawn from the name** in the browser. No stock pictures, and no two sites with the same shadows.
+- **One main colour** with its light and dark relatives. Take it from something real: a brand, clothes in the photo, the subject. Projects may have a `tint` each: neighbours of the main colour, not a rainbow.
 
 ## When the layout should change
-The starter fits people whose work can be shown on a screen. For others, keep the engine (header, transitions, tests, publishing) and rebuild the section:
-- Photographer, architect, illustrator: large pictures without the laptop frame.
+Large pictures, prints and laptops cover most work. Keep the engine (header, transitions, tests, publishing) and rebuild a section when the work asks for it:
 - Writer, researcher, teacher: a list of titles with one line each; pictures only where they help.
 - Craft or performance: photos or short films of the real thing.
 - Right-to-left languages: the starter is written for left-to-right. Mirror the layout and have a reader of the language check it.

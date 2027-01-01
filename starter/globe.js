@@ -7,7 +7,7 @@ function globe(world, spot, calm, place) {
   // Two layers: the slowly turning globe below, the quick signals above
   const [sky, cv, top] = world.querySelectorAll('canvas'), under = cv.getContext('2d'), over = top.getContext('2d');
   let c = under;
-  // Colours are written as rgb(...) so that recolour.mjs finds them
+  // Colours are written as rgb(...) so that look.mjs can change them
   const rgb = s => s.match(/\d+/g).map(Number), SEA = rgb('rgb(14,28,42)'), DAY = rgb('rgb(34,54,70)'), AIR = rgb('rgb(44,72,96)');
   const D = Math.PI / 180, { sin, cos, min, max, sqrt, PI } = Math;
   const at = (lat, lon) => [cos(lat * D) * sin(lon * D), sin(lat * D), cos(lat * D) * cos(lon * D)];

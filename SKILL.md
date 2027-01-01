@@ -1,15 +1,15 @@
 ---
 name: portfolio-maker
-description: Builds and publishes a personal portfolio website from start to finish. Collects the person's story, projects and links, decides with them between a version with their photo and one without, checks whether they own a domain (and helps them choose and buy one), builds a fast interactive one-page site, tests it on phones and computers, puts it online, documents it and uploads it to GitHub. Use this whenever someone wants a portfolio, personal website, personal page, online CV, "a site like oussamatannir.dev", a site to show their projects or to get freelance work or a job, or says "make me a portfolio" or "/portfolio-maker", or wants to change, recolour, move or publish a portfolio made with it, even if they do not mention a domain, hosting or GitHub.
+description: Builds and publishes a personal portfolio website from start to finish. Collects the person's story, projects and links, decides with them how it looks (one of four places, their photo, an object or their initials, light, colours, lettering), so that every site is different, checks whether they own a domain (and helps them choose and buy one), builds a fast interactive one-page site, tests it on phones and computers, puts it online, documents it and uploads it to GitHub. Use this whenever someone wants a portfolio, personal website, personal page, online CV, "a site like oussamatannir.dev", a site to show their projects or to get freelance work or a job, or says "make me a portfolio" or "/portfolio-maker", or wants to change, recolour, move or publish a portfolio made with it, even if they do not mention a domain, hosting or GitHub.
 license: MIT, see LICENSE
 metadata:
   author: Oussama Tannir
-  version: "1.0"
+  version: "1.1"
 ---
 
 # portfolio-maker
 
-Takes a person from "I need a portfolio" to a live, documented website. The bundled starter is a finished, tested site engine (plain HTML, CSS and JavaScript, no framework), so the time goes into the person's content and look, not into plumbing.
+Takes a person from "I need a portfolio" to a live, documented website. The bundled starter is a finished, tested site engine (plain HTML, CSS and JavaScript, no framework), so the time goes into the person's content and look, not into plumbing. **Every site gets a look of its own:** the person builds it from places, figures, light, colours and lettering, and changes whatever they want after that.
 
 What makes the result good, in order: **true and well-chosen content, real pictures, a clear layout, one thing moving at a time, speed on an ordinary phone.** Effects come last.
 
@@ -39,20 +39,23 @@ Ask early whether they own one. It affects the email address on the site and tak
 
 Building does not wait for this step.
 
-### 3. Photo or no photo: `references/photo.md`
+### 3. The figure: photo, object or initials: `references/photo.md`
 Recommend one, in a sentence, and let them choose:
 - **With photo** when there is a sharp, well-lit picture, at least waist-up and about 1200 px tall, and they are comfortable being seen. It is the more personal first screen.
-- **Without photo** when there is no good picture, they prefer privacy, or the work should speak. The first screen then shows their initials as a lit block in the same studio. It is a complete design, not a gap.
+- **An object** when one thing says what they do: a camera, a pot, an instrument, a model. Prepared like a photo.
+- **Initials** when there is no good picture, they prefer privacy, or the work should speak. Every place has a complete design for them; it is not a gap.
 
 A weak photo is worse than none. Never pick one of their photos alone, and never change a face, body or skin tone.
 
-### 4. Build: `references/starter.md`, `references/design.md`
+### 4. Choose the look and build: `references/look.md`, `references/starter.md`
+Choose a folder that will still exist next year, not a temporary one. Create the site, fill `content.js` from the content plan, and only then talk about the look, because people judge it by their own name and words:
 ```bash
-node $SKILL/scripts/new-site.mjs "<folder>" --name "First Last" --colour "#A9C0D3"
+node $SKILL/scripts/new-site.mjs "<folder>" --name "First Last"
+node $SKILL/scripts/looks.mjs "<folder>" "world=sunlit voice=elegant light=evening" "world=paper voice=quirky light=garden"
 ```
-Choose a folder that will still exist next year, not a temporary one. Then fill `content.js` from the content plan, prepare photo and project media, and run `node build.mjs` in the site.
+The second command draws **two different first screens** side by side, on a computer and on a phone. Propose two sets that follow from what the person told you, show them, and ask "A, B, or parts of both?" Then go through the details they care about in the same way, and set each choice with `look.mjs`. `look.md` has the options and the questions. Never give everyone the same combination, and do not copy the example site.
 
-Before finishing the rest, show **two versions of the first screen** as pictures (two colours, or with and without photo) and let the person pick. Read `design.md` before changing the look, and always when the person's field is not software: the starter is a starting point, and the layout should follow the work.
+Then prepare the figure and the project pictures and run `node build.mjs` in the site. Read `design.md` before changing the layout, and always when the person's field is not software: the layout should follow the work.
 
 ### 5. Improve with the person
 Show the real page, not a description. Work through feedback in rounds, and write decisions and rejected ideas into the content plan so they do not come back.
@@ -84,16 +87,18 @@ Say in a few lines: the address, how to change something, what renews and when, 
 ## Coming back later
 Read the site's `_private/` notes and `content.js` first.
 - **Text:** edit `content.js`, `node build.mjs`, test, deploy.
-- **New colour:** `recolour.mjs`, then build.
+- **New look:** `looks.mjs` to compare, `look.mjs` to change it. Texts and pictures stay. Then `photo.py` again with the same cut-out (the light on it changes), and `media.mjs share`.
 - **New domain:** set `domain`, build, then `references/publish.md` from "Connect the domain".
 - **Changed picture or clip:** give it a new file name, because browsers keep the old one for 30 days.
 
 ## Scripts
 | Script | What it does |
 |---|---|
-| `new-site.mjs` | Copies the starter into a new folder |
-| `recolour.mjs` | Moves the whole colour family to another colour, keeping contrast |
-| `photo.py` | Turns a cut-out portrait into web files with a studio shadow |
+| `new-site.mjs` | Makes a new site in a folder of its own |
+| `look.mjs` | Lists all places, lights and lettering; changes the look of a site |
+| `looks.mjs` | Pictures of several looks side by side, with the person's own name |
+| `voice.py` | Makes lettering from a typeface the person may use |
+| `photo.py` | Turns a cut-out person or object into web files with the light of the place |
 | `media.mjs` | Clips and stills of projects, link preview picture, phone icon |
 | `logos.mjs` | Adds product logos for skills |
 | `domain.mjs` | Is a name free, ideas for names, records of an owned domain |

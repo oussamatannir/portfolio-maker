@@ -1,0 +1,11 @@
+/* Header without glass: plain links on the first screen, a quiet band once the page moves under it */
+header{inset:0 0 auto;padding:6px calc(var(--pad) - 6px) 0;height:calc(var(--top) + 6px);color:var(--ink)}
+header::before{content:"";position:absolute;inset:0;z-index:-1;background:color-mix(in srgb,var(--page) 94%,transparent);opacity:0;transition:opacity .35s,background-color .35s}
+.brand,nav{border-radius:8px}.brand{width:56px;place-items:center start;padding-left:6px}.brand .mark{transition:none}
+[data-under=home] header,html:not([data-under]) header{color:var(--head,var(--on))}
+[data-under=projects] header::before,[data-under=about] header::before{opacity:1}
+[data-under=about] header::before{background:color-mix(in srgb,var(--sheet) 94%,transparent)}
+[data-under=contact] header{color:var(--light)}
+/* A large name that fits its page in any typeface: --w1 is its width on one line, --w2 on two (look.mjs measures them) */
+.name{position:absolute;font-weight:var(--name-weight);letter-spacing:var(--track);line-height:var(--rows);white-space:nowrap;color:var(--paint);pointer-events:none}
+.name span{display:inline}

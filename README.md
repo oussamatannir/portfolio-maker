@@ -1,14 +1,32 @@
 # portfolio-maker
 
-A skill for Claude Code that builds a personal portfolio website with you and puts it online. It collects what you already have, helps you choose between a version with your photo and one without, checks whether a domain is free and guides you through buying it, builds and tests the site, publishes it, and documents it in its own GitHub repository.
+A skill for Claude Code that builds a personal portfolio website with you and puts it online. It collects what you already have, helps you build a look of your own, checks whether a domain is free and guides you through buying it, builds and tests the site, publishes it, and documents it in its own GitHub repository.
 
-![The four parts of a site on a computer: first screen, projects, about, contact](docs/computer.jpg)
+![First screens of eight sites that look very different from each other](docs/sites.jpg)
 
-![The same site on a phone](docs/phone.jpg)
+*Eight sites made with the skill. The people, objects and projects are invented.*
 
-*Mira Fennwick and her projects are invented. The colour, texts, pictures and logo change with the person.*
+![Four of them on a phone](docs/phones.jpg)
 
-The workflow and the design come from building [oussamatannir.dev](https://oussamatannir.dev), which shows the version with a photo.
+The workflow and the quality come from building [oussamatannir.dev](https://oussamatannir.dev). Your site keeps the quality, not the look.
+
+## Your own look
+
+You build the first screen like a small stage set, and can change anything afterwards:
+
+| Choice | Options |
+|---|---|
+| Place | A lit studio, a wall with window light, layers of cut paper, or a wide horizon |
+| Figure | Your photo, an object from your work, or your initials |
+| Light and colour | Three or four palettes for each place, or any colour of your own |
+| Lettering | Eight typeface sets, or one you own |
+| Projects | On laptops, as photo prints, or as large pictures |
+| Ending | A globe with real daylight and your city, the first screen at night, or plain |
+| Movement | Lively or calm |
+
+Shadows, paper edges and mountains are drawn from your name, so even two people with the same choices get different sites. The skill asks a few questions, then shows you two different first screens with your own name on them:
+
+![Two first screens for the same person, side by side](docs/choice.jpg)
 
 ## What happens
 
@@ -16,8 +34,8 @@ The workflow and the design come from building [oussamatannir.dev](https://oussa
 |---|---|---|
 | 1. Collect | Reads your CV, GitHub and project folders, asks only for what is missing | Confirm the facts, say what must stay private |
 | 2. Domain | Checks whether names are free, compares prices, guides the purchase, or saves the records of a domain you own | Choose, sign in and pay |
-| 3. Photo | Recommends with or without, prepares the cut-out and light without changing the person | Choose |
-| 4. Build | Creates the site, records your projects, shows two first screens | Pick one |
+| 3. Figure | Recommends a photo, an object or your initials, prepares the cut-out without changing the person | Choose |
+| 4. Look and build | Shows two different first screens, then details, records your projects | Pick, mix and change |
 | 5. Improve | Works through your comments on the real page | Say what you like and do not like |
 | 6. Test | Uses the site like a visitor on many screen sizes, in Chrome and Safari's engine, and measures speed | Open it on your phone |
 | 7. Publish | Searches for private data, puts the site online, connects the domain, checks what is really public | Say yes, sign in to the host |
@@ -25,7 +43,9 @@ The workflow and the design come from building [oussamatannir.dev](https://oussa
 
 ## The site you get
 
-- One page: first screen, projects on laptop screens, about, and contact with a globe that shows real daylight and your city
+![First screen, projects, about and contact of one site](docs/page.jpg)
+
+- One page: first screen, projects with moving previews, about, and contact
 - Plain HTML, CSS and JavaScript. All texts are in one file, `content.js`
 - No cookies, no trackers, nothing loaded from other servers
 - Works with a keyboard, with reduced motion, and as plain text without JavaScript
@@ -47,7 +67,8 @@ What the scripts need. The skill checks this at the start:
 | Playwright (`npm install -g playwright`) and Chrome or Edge | Tests and recording projects |
 | Playwright's WebKit (`npx playwright install webkit`) | The Safari test |
 | ffmpeg | Project clips and pictures |
-| Python 3 with `numpy` and `Pillow` | The photo version |
+| Python 3 with `numpy` and `Pillow` | A photo or object on the first screen |
+| `fonttools` and `brotli` (Python) | Only for a typeface of your own |
 | `rembg` and `onnxruntime` (Python) | Cutting out the photo on your own computer; not needed if you have a cut-out |
 | A Cloudflare account | Publishing |
 
@@ -55,7 +76,10 @@ What the scripts need. The skill checks this at the start:
 
 They also work by hand:
 
-    node scripts/new-site.mjs ../my-site --name "Mira Fennwick" --colour "#C9B29B"
+    node scripts/look.mjs                               # all places, palettes and lettering
+    node scripts/new-site.mjs ../my-site --name "Mira Fennwick" --world paper --voice quirky
+    node scripts/looks.mjs ../my-site lights            # compare as a picture
+    node scripts/look.mjs ../my-site --light reef       # change something
     cd ../my-site
     npx wrangler dev                                    # look at it
     node build.mjs                                      # after each change in content.js; lists what is missing
@@ -63,9 +87,11 @@ They also work by hand:
 
 | Script | What it does |
 |---|---|
-| `new-site.mjs` | Copies the starter into a new folder |
-| `recolour.mjs` | Moves all colours of the site to another colour, keeping lightness and so contrast |
-| `photo.py` | Turns a cut-out portrait into web files with a studio shadow |
+| `new-site.mjs` | Makes a new site. Without choices it picks a look from the name |
+| `look.mjs` | Lists the choices, and changes the look of a site |
+| `looks.mjs` | Draws several looks side by side with your own name |
+| `voice.py` | Makes lettering from a typeface you may use |
+| `photo.py` | Turns a cut-out person or object into web files with the light of the place |
 | `media.mjs` | Records or converts project clips, makes the link preview picture |
 | `logos.mjs` | Adds product logos for your skills |
 | `domain.mjs` | Checks names, suggests names, lists the records of a domain |
@@ -79,8 +105,10 @@ They also work by hand:
 | Folder | What it holds |
 |---|---|
 | `SKILL.md` | The steps Claude follows |
-| `references/` | Details for each step: content, design, photo, domain, publishing, GitHub |
-| `starter/` | The site that is copied for each person |
+| `references/` | Details for each step: content, look, figure, domain, publishing, GitHub |
+| `starter/` | The engine that every site uses |
+| `worlds/` | The four places |
+| `voices/` | The eight sets of lettering |
 | `scripts/` | The tools above |
 | `templates/` | Content plan, README and owner's guide for each site |
 
@@ -95,10 +123,10 @@ They also work by hand:
 
 ## Limits
 
-- The layout suits work that can be shown on a screen. For photographers, writers or crafts the skill rebuilds the projects section, which takes longer.
+- Projects are shown as pictures or short clips. For work that is only text, the skill rebuilds that section, which takes longer.
 - It is written for left-to-right languages, one language per site.
 - Publishing is prepared for Cloudflare. Another host needs changes to the headers and video delivery.
-- Tested on Windows 11 and on Linux (Ubuntu 24.04, in a container). macOS has not been tested, and publishing was tried only without uploading.
+- Tested on Windows 11. An earlier version also ran on Linux (Ubuntu 24.04); macOS has not been tested. Publishing was tried only as a rehearsal, without uploading.
 - Prices, free plans and menu names of other services change. The skill is told to look them up again.
 
 ## Licence

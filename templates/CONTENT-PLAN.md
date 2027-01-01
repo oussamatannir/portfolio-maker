@@ -5,7 +5,7 @@ Updated <date>. Private: not committed, not published.
 ## Aim
 Who should be convinced, and of what:
 Address: <domain, free address, or undecided>
-Photo: <yes, which file / no>
+Figure: <photo, which file / object, which / initials>
 Language:
 
 ## Must not appear
@@ -40,7 +40,12 @@ Email shown:
 Links:
 
 ## Look
-Direction and colour:
+Three words:
+Place, light, colour, detail:
+Lettering:
+Projects as, ending, movement:
+Why this fits:
+Changed by hand:
 Decided:
 Rejected, and why:
 

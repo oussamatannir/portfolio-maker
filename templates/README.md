@@ -17,9 +17,10 @@ One page in plain HTML, CSS and JavaScript. No framework, no cookies, no tracker
 | File | What it holds |
 |---|---|
 | `content.js` | All texts, links and choices |
-| `index.html`, `site.css`, `site.js` | The page, its look and its behaviour |
-| `icons.js`, `globe.js` | Logos and drawings, the globe in Contact |
-| `build.mjs` | Writes titles, menu, logo, security policy and address files from `content.js` |
+| `world/`, `voice/` | The place and the lettering of this site |
+| `site.css`, `site.js`, `icons.js`, `globe.js` | Layout and behaviour, logos, the globe |
+| `index.html`, `app.css`, `app.js` | What visitors load; the two `app` files are written by `build.mjs` |
+| `build.mjs`, `look.mjs` | Write styles, titles, menu, logo, security policy and address files from `content.js` |
 | `_headers`, `worker.js`, `wrangler.jsonc` | Hosting: security headers, videos in pieces, settings |
 | `.assetsignore` | The list of files that are published |
 
@@ -32,4 +33,4 @@ A changed picture or video needs a new file name, because browsers keep the old 
 
 ## Licence
 <Code: MIT, see LICENSE. / Not licensed for reuse.> Texts, photo and name belong to <name>.
-Typeface: Inter (SIL Open Font License). Product logos: Simple Icons (CC0), trademarks of their owners. Land outline of the globe: Natural Earth (public domain).
+Typefaces: <names from voice/voice.json> (SIL Open Font License, text in `assets/fonts/OFL.txt`). Product logos: Simple Icons (CC0), trademarks of their owners. Land outline of the globe: Natural Earth (public domain).

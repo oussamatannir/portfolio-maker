@@ -1,0 +1,74 @@
+/* Sunlit: a painted wall, window light, a shelf */
+:root{--r:4px;--btn:4px;--rim:0px;--floor:17.5svh}
+.home.studio,.scene,.panel.studio,.lost.studio{background:var(--wall)}
+.home.studio::after{opacity:.24;z-index:3}
+.home .set{overflow:hidden}
+.shade{position:absolute;inset:0;transition:none}
+.shade.low{opacity:var(--depth)}.shade.high{opacity:calc(var(--depth)*.5)}
+.leaves{transform-origin:80% 0;animation:wind 9s ease-in-out infinite alternate}
+@keyframes wind{from{transform:rotate(-.5deg) translate(-3px,0)}40%{transform:rotate(.35deg) translate(4px,2px)}to{transform:rotate(.7deg) translate(7px,-2px)}}
+.shelf{position:absolute;left:0;right:0;bottom:0;height:var(--floor);background:linear-gradient(180deg,color-mix(in srgb,var(--shelf) 88%,#fff) 0,var(--shelf) 3px,var(--shelf) 100%)}
+.home .name{left:var(--pad);top:11svh;font-size:min(calc((100vw - 2*var(--pad))/var(--w1)),40svh)}
+.home .fall{opacity:.34}
+.home .person{left:auto;right:9vw;transform:none;bottom:calc(var(--floor)*.52);height:min(56svh,calc(25vw/var(--ar)))}
+.home .person .shade{display:none}
+/* A person stands behind the shelf, an object on it */
+html:not(.object):not(.plain) .home .person{height:min(74svh,calc(40vw/var(--ar)));bottom:var(--floor);right:6vw}
+.home .name.two span{display:inline}.home .name.long{white-space:normal;font-size:min(calc((100vw - 2*var(--pad))/var(--w2)),19svh)}.home .name.long span{display:block}
+html:not(.object):not(.plain) .home .name{white-space:normal;font-size:min(calc(50vw/var(--w2)),25svh)}html:not(.object):not(.plain) .home .name.two span{display:block}
+.home .block{--s:min(33svh,19vw);width:var(--s);height:var(--s);right:12vw;bottom:calc(var(--floor)*.56)}
+.block .face{border-radius:10%;background:linear-gradient(140deg,color-mix(in srgb,var(--acc) 84%,#fff),var(--acc) 55%,color-mix(in srgb,var(--acc) 82%,#000));box-shadow:inset 0 1px 0 #ffffff59,inset -14px -20px 44px -26px #0009}
+.block .edge{border-radius:10%;background:color-mix(in srgb,var(--acc) 62%,#000);filter:none}
+.block .seal{fill:var(--acc-ink);filter:none}
+.person.block .shade{display:block;inset:auto;left:4%;top:88%;width:150%;height:26%;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--shade) 75%,transparent),transparent);opacity:.8}
+.home .block::before{content:"";position:absolute;left:34%;top:10%;width:100%;height:84%;border-radius:12%;background:var(--shade);opacity:.34;filter:blur(18px);transform:skewX(-7deg)}
+.role{left:var(--pad);bottom:calc(var(--floor) + 5svh);width:min(42vw,620px);color:var(--on)}
+.home .lead{margin:0;white-space:normal;text-wrap:balance;letter-spacing:-.015em}
+.say{color:inherit;max-width:19em}
+.go{left:var(--pad);bottom:calc(var(--floor)*.5 - 28px);display:flex;flex-direction:row-reverse;align-items:center;gap:28px;color:var(--on)}
+.avail{padding:11px 0;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+.btn.light{--bg:var(--paint);--fg:var(--wall-ink,var(--front));--fill:var(--acc);box-shadow:none}
+.btn.light:hover,.btn.light.hit{--fg:var(--acc-ink)}
+.stage.studio{background:linear-gradient(180deg,var(--wall) 0 78%,var(--shelf) 78%)}
+.projects,.about{border-radius:0;margin-top:0}.about{box-shadow:none}
+.tabs,.tabs button,.thumb,.links a{border-radius:4px}.post,.mail,.copy{border-radius:5px}
+.cover{background:linear-gradient(150deg,var(--wall),var(--shelf));color:var(--paint)}
+/* About: the same wall, closer */
+.panel{border-radius:4px;inset:6% 0 0;overflow:hidden}
+.panel .shelf{height:16%}.panel .fall{opacity:.3}
+.figure{clip-path:none}.figure .person{bottom:16%;--ph:min(76cqh,calc(84cqw/var(--ar)))}.figure .person .shade{display:none}.figure .block .shade{display:block}
+.object .figure .person{bottom:9%;--ph:min(58cqh,calc(62cqw/var(--ar)))}
+.figure .block{--s:min(44cqw,42cqh);bottom:10%}
+/* Contact: the same window after dark */
+.scene .shelf{height:14%;background:#0004}.scene{--depth:.92}
+.contact{background:var(--bar-end)}
+.scene{background:color-mix(in srgb,var(--wall) 12%,#35476c)}.scene .shade.low{opacity:.86}
+.enter .home .shade{animation:fallin 2.6s var(--out) both}
+.enter .home .set::after{content:"";position:absolute;inset:0;z-index:4;background:var(--shade);animation:dawn 1.8s ease-out both}
+.enter .home .person{animation:stand 1.5s var(--out) .3s both}
+@keyframes fallin{from{transform:translateX(-16%)}}
+@keyframes dawn{from{opacity:.62}to{opacity:0}}
+@keyframes stand{from{opacity:0;transform:translateX(3%)}}
+@media (max-width:559px),(max-width:760px) and (min-height:461px){
+  :root{--floor:250px}
+  .home .name{left:18px;top:calc(var(--top) + 1.5svh);white-space:normal;font-size:min(calc((100vw - 36px)/var(--w2)),17svh)}
+  .home .name.two span{display:block}
+  .home .shelf{background:linear-gradient(180deg,color-mix(in srgb,var(--shelf) 88%,#fff) 0,var(--shelf) 3px,var(--shelf) 52px,var(--front) 53px)}
+  .home .person,.object .home .person{right:9vw;bottom:calc(var(--floor) - 34px);height:min(38svh,calc(46vw/var(--ar)))}
+  .object .home{--nf:min(calc((100vw - 36px)/var(--w2)),14svh)}.object .home .name{font-size:var(--nf)}.object .home .person{height:min(38svh,calc(46vw/var(--ar)),max(25svh,calc(98.5svh - var(--floor) + 34px - var(--top) - 1.76*var(--nf))))}   /* an object stays below the last line of the name */
+  html:not(.object):not(.plain) .home .person{height:min(calc(100svh - var(--floor) - var(--top) - 15.5svh),calc(74vw/var(--ar)));right:2vw;bottom:var(--floor)}
+  html:not(.object):not(.plain) .home .name{font-size:min(calc((100vw - 36px)/var(--w2)),9svh)}
+  .home .block{--s:min(21svh,38vw);right:11vw;bottom:calc(var(--floor) - 30px)}
+  .role{bottom:auto;top:calc(100% - var(--floor) + 66px);right:var(--pad);width:auto}
+  .home{--h:max(var(--H),540px)}
+  .say{margin-top:.35em;font-size:1rem;line-height:1.4;max-width:21em}
+  .go{bottom:max(20px,env(safe-area-inset-bottom));right:var(--pad);justify-content:flex-end;gap:16px}.go .btn{height:52px;padding:0 17px;flex:none}
+  .avail.near{display:none}.avail.far{display:block;font-size:.9375rem;white-space:normal;line-height:1.25;padding:13px 0}
+  .panel{inset:0}.figure .block{bottom:11%}
+}
+@media (min-width:761px) and (max-aspect-ratio:1/1){.home .name{top:9svh;white-space:normal;font-size:min(calc((100vw - 2*var(--pad))/var(--w2)),20svh)}.home .name.two span{display:block}:root{--floor:25svh}.home .shelf{background:linear-gradient(180deg,color-mix(in srgb,var(--shelf) 88%,#fff) 0,var(--shelf) 3px,var(--shelf) 62px,var(--front) 63px)}.role{width:44vw;bottom:auto;top:calc(100% - var(--floor) + 84px)}.go{bottom:3.5svh}.home .person{height:min(40svh,calc(40vw/var(--ar)))}.home .block{--s:30vw}}
+@media (max-height:460px) and (min-width:560px){:root{--floor:84px}.home .name,.home .name.long{white-space:nowrap;top:66px;font-size:min(calc((100vw - 2*var(--pad))/var(--w1)),30svh)}.home .name.long span{display:inline}.role{bottom:calc(var(--floor) + 10px);width:38vw}.say{margin-top:.3em}.go{bottom:16px;gap:18px}.go .btn{height:48px}.home .block{--s:34svh;bottom:44px}html:not(.object):not(.plain) .home .name{white-space:nowrap;font-size:min(calc(56vw/var(--w1)),26svh)}html:not(.object):not(.plain) .home .name.two span{display:inline}html:not(.object):not(.plain) .home .person{height:53svh}}
+/* The night light also falls behind the menu */
+[data-under=contact] header::before{opacity:1;height:150%;background:linear-gradient(var(--bar-end) 30%,transparent)}
+@media (max-height:700px) and (min-width:761px) and (min-height:461px){html:not(.object):not(.plain) .home .person{height:min(67svh,calc(38vw/var(--ar)))}}
+@media (max-width:350px){.say{font-size:.9375rem}.go{gap:10px}.go .btn{padding:0 12px}.avail.far{font-size:.875rem}.object .home .person{height:29svh}}
