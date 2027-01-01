@@ -17,7 +17,7 @@ export async function serve(root, port = 0) {
   const server = http.createServer(async (q, r) => {
     const name = decodeURIComponent(new URL(q.url, 'http://x').pathname).replace(/\/$/, '/index.html'), file = path.join(root, path.normalize(name));
     for (const [k, v] of rules) r.setHeader(k, v);
-    const ok = file.startsWith(path.resolve(root)) && await stat(file).then(s => s.isFile(), () => false);
+    const ok = file.startsWith(root + path.sep) && await stat(file).then(s => s.isFile(), () => false);
     const body = await readFile(ok ? file : path.join(root, '404.html')).catch(() => Buffer.from('not found'));
     r.setHeader('Content-Type', TYPE[ok ? path.extname(file).slice(1) : 'html'] || 'application/octet-stream');
     const range = ok && /^bytes=(\d+)-(\d*)$/.exec(q.headers.range || '');

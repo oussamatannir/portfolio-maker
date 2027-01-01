@@ -23,7 +23,7 @@ View it with `npx wrangler dev` in the site folder.
 - `CONTACT`: `email`, `gmail`, `links` as `[name, address]`.
 - `place`: latitude, longitude and the zone name (`Europe/Lisbon`). Use the city, never a street. `null` if they do not want to say where they are.
 
-Then `node build.mjs`. It lists what is still missing.
+Then `node build.mjs`. It lists what is still missing, and stops when a text contains `<` or a link is not a normal web address: content is text, never code.
 
 ## Project media
 Clips are the best part of the page: eight to fourteen seconds of the project doing its most interesting thing, no sound, starting on a good-looking frame because that frame is also the still.

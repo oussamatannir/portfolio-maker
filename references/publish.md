@@ -28,7 +28,7 @@ A tool installed from inside a desktop app may be invisible in the person's own 
 3. `www`: add a proxied record (type AAAA, name `www`, content `100::`) and a redirect rule from `www.<domain>/*` to `https://<domain>/$1` with status 301.
 4. SSL/TLS settings: Always Use HTTPS on, minimum TLS 1.2.
 5. **Turn off Web Analytics and Email Address Obfuscation** for the domain unless they are wanted. Both add a script to the page. Analytics can switch itself on when a domain is connected, and only real browsers receive it, so simple checks miss it.
-6. `_headers` tells browsers to always use https. If it says `includeSubDomains` and the person runs something on a subdomain without https, remove that word first.
+6. `_headers` tells browsers to always use https for this address, for two years. Add `; includeSubDomains` only if the person is sure that every subdomain, now and later, uses https too.
 
 ## Prove it
 `node $SKILL/scripts/live.mjs https://<domain> "<site>"` compares the public files with the local ones and checks that private files are hidden, the headers, clips in pieces, `www` and the preview picture. Then:

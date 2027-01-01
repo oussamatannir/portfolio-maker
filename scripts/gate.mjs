@@ -1,5 +1,5 @@
 // node gate.mjs <repo folder> [private-words.txt]
-// Before any upload: looks for private things in every file AND in the whole history. Found values are masked.
+// Before any upload: looks for private things in every file, file name and commit message, in the WHOLE history. Found values are masked.
 // private-words.txt: one word per line (phone, home address, employer, student number...). Keep that file outside the repo.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync, existsSync } from 'node:fs';
@@ -23,6 +23,12 @@ for (const [, name] of objects) {
   // Photos and videos can carry the place, the device and the owner
   if (/^\.jpe?g$/.test(ext) && /Exif\0\0|http:\/\/ns\.adobe\.com/.test(text.slice(0, 65536)) || ext === '.png' && /tEXt|iTXt|eXIf/.test(text) || ext === '.webp' && /EXIF|XMP /.test(text.slice(0, 64) + text.slice(-65536)) && /RIFF/.test(text.slice(0, 4)) && /VP8X/.test(text.slice(0, 20)) && (b[20] & 12) || ext === '.mp4' && /©xyz|com\.apple\.quicktime|\xa9xyz/.test(text)) add('hidden details in a picture or video', path.basename(name));
   if (/^\.env|\.pem$|id_rsa|credentials/i.test(path.basename(name))) add('file that must never be uploaded', name);
+}
+// The history also shows every commit message and every file name
+const said = git('log', '--all', '--format=%B').toString(), names = objects.map(o => o[1]).join('\n'), note = (k, v, w) => found.set(k + '|' + v, (found.get(k + '|' + v) || new Set()).add(w));
+for (const [where, t] of [['commit messages', said], ['file names', names]]) {
+  for (const [k, re] of Object.entries({ ...PAT, ...SOFT })) for (const m of t.matchAll(re)) note(k, m[0], where);
+  for (const w of words) if (t.toLowerCase().includes(w.toLowerCase())) note('private word', w, where);
 }
 for (const [k, where] of found) { const [kind, v] = k.split('|'), files = [...where].slice(0, 3).join(', '); kind in SOFT ? look(`${kind} ${v} in ${files}: meant to be public?`) : no(`${kind} ${/hidden|never/.test(kind) ? v : mask(v)} in ${files}`); }
 for (const who of new Set(git('log', '--all', '--format=%an <%ae>%n%cn <%ce>').toString().trim().split('\n'))) /@users\.noreply\.github\.com>$/.test(who) ? console.log('OK    commits by', who) : no(`commits carry a real email: ${mask(who.split('<')[1])}. Use the GitHub noreply address`);

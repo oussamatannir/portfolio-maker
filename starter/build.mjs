@@ -15,6 +15,18 @@ const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(
 const site = SITE.domain ? `https://${SITE.domain}` : (SITE.testAddress || '').replace(/\/$/, '');
 if (/[/:]|^www\./.test(SITE.domain)) stop('domain is the bare name, like mirafennwick.dev');
 
+// ---- content is text, never code: a pasted description or a copied link must not be able to change the page
+(function look(v, where) {
+  if (typeof v === 'string' && /[<\u0000-\u0008]/.test(v)) stop(`${where}: "<" is not allowed in texts (${v.slice(0, 40)})`);
+  if (v && typeof v === 'object') for (const k of Object.keys(v)) if (k !== 'mark') look(v[k], `${where}.${k}`);
+})({ SITE, PROJECTS, ABOUT, CONTACT }, 'content.js');
+for (const u of [...PROJECTS.map(p => p.href).filter(Boolean), ...CONTACT.links.map(l => l[1])]) if (!/^https?:\/\/[^\s"'<>]+$/.test(u)) stop(`links start with https:// and have no spaces or quotes: ${u}`);
+for (const [n] of CONTACT.links) if (/"/.test(n)) stop(`no quotes in the name of a link: ${n}`);
+for (const p of PROJECTS) if (!/^[\w-]+$/.test(p.id) || (p.tint && !/^#[0-9a-f]{3,8}$/i.test(p.tint))) stop(`${p.name}: id has letters, digits and "-" only, tint is a colour like #A9C0D3`);
+if (!/^[\w.+-]+@[\w-]+(\.[\w-]+)+$/.test(CONTACT.email)) stop('CONTACT.email is not an email address');
+if (SITE.domain && !/^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(SITE.domain) || SITE.testAddress && !/^https:\/\/[\w.-]+\/?$/.test(SITE.testAddress)) stop('domain or testAddress is not an address');
+if (SITE.mark && (/<\/?(script|style|foreignObject|image|use|a)\b|\son\w+\s*=|href|url\(\s*["']?(?!#)/i.test(SITE.mark.svg) || !/^[\d\s.-]+$/.test(SITE.mark.viewBox))) stop('SITE.mark holds drawing shapes only, and viewBox four numbers');
+
 // ---- the logo: the initials set close together, or a drawing of its own
 function logo() {
   if (SITE.mark) return SITE.mark;

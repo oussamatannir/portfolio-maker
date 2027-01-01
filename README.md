@@ -91,6 +91,7 @@ They also work by hand:
 - The skill does not type passwords, card numbers or registration details, and it creates repositories as private.
 - `domain.mjs` asks the official domain registries and DNS. `logos.mjs` downloads from the jsDelivr copy of Simple Icons.
 - `gate.mjs` finds common mistakes, not all of them. Look at the files yourself before making anything public.
+- What each script reads, writes and downloads, and how to report a problem: [SECURITY.md](SECURITY.md).
 
 ## Limits
 
